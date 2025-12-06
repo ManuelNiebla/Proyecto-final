@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitMind - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        /* Tabs Navigation */
+        .tabs-container {
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .tabs {
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 20px 30px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .tab:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: #f8f9fa;
+        }
+
+        /* Content Area */
+        .content {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .card h3 {
+            color: #764ba2;
+            margin: 20px 0 10px 0;
+            font-size: 1.3em;
+        }
+
+        .card p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .card ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .card ul li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .card ul li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-section h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .welcome-section p {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .stat-card p {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9em;
+        }
+
+        /* Form in Rutinas tab */
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #667eea;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+                padding: 15px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="navbar-brand">💪 FitMind</div>
+        <div class="navbar-user">
+            <span>Bienvenido, <strong id="userName">Usuario</strong></span>
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-container">
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('inicio')">🏠 Inicio</div>
+            <div class="tab" onclick="showTab('rutinas')">🏋️ Rutinas</div>
+            <div class="tab" onclick="showTab('comidas')">🥗 Comidas</div>
+            <div class="tab" onclick="showTab('consejos')">💡 Consejos</div>
+        </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content">
+        <!-- Tab: Inicio -->
+        <div id="inicio" class="tab-content active">
+            <div class="card">
+                <div class="welcome-section">
+                    <h1>¡Bienvenido a FitMind!</h1>
+                    <p>Tu compañero inteligente para alcanzar tus objetivos fitness</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>3</h3>
+                            <p>Secciones Disponibles</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>24/7</h3>
+                            <p>Acceso a tu Plan</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>100%</h3>
+                            <p>Personalizado</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>¿Qué puedes hacer aquí?</h2>
+                <ul>
+                    <li><strong>Rutinas:</strong> Genera un plan de entrenamiento personalizado basado en tus objetivos</li>
+                    <li><strong>Comidas:</strong> Obtén recomendaciones nutricionales adaptadas a tu meta</li>
+                    <li><strong>Consejos:</strong> Aprende tips y mejores prácticas para maximizar tus resultados</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tab: Rutinas -->
+        <div id="rutinas" class="tab-content">
+            <div class="card">
+                <h2>🏋️ Genera tu Rutina Personalizada</h2>
+                
+                <div class="form-section" id="rutinaForm">
+                    <form id="fitForm">
+                        <div class="form-group">
+                            <label for="nombre">Nombre Completo</label>
+                            <input type="text" id="nombre" name="nombre" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edad">Edad (años)</label>
+                            <input type="number" id="edad" name="edad" min="15" max="80" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="peso">Peso (kg)</label>
+                            <input type="number" id="peso" name="peso" min="40" max="200" step="0.1" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="estatura">Estatura (m, ej: 1.75)</label>
+                            <input type="number" id="estatura" name="estatura" min="1.40" max="2.20" step="0.01" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="complexion">Complexión Física</label>
+                            <select id="complexion" name="complexion" required>
+                                <option value="">Selecciona una opción</option>
+                                <option value="delgado">Delgado</option>
+                                <option value="normal">Normal</option>
+                                <option value="robusto">Robusto</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="objetivo">Objetivo Principal</label>
+                            <select id="objetivo" name="objetivo" required>
+                                <option value="">Selecciona una opción</option>
+                                <option value="musculatura">Musculatura</option>
+                                <option value="fuerza">Fuerza</option>
+                                <option value="cardio">Cardio</option>
+                                <option value="movilidad">Movilidad</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="experiencia">Nivel de Experiencia</label>
+                            <select id="experiencia" name="experiencia" required>
+                                <option value="">Selecciona una opción</option>
+                                <option value="principiante">Principiante</option>
+                                <option value="intermedio">Intermedio</option>
+                                <option value="avanzado">Avanzado</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-primary">Generar Rutina y Dieta</button>
+                    </form>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 15px; color: #667eea; font-weight: 600;">Analizando tus datos...</p>
+                </div>
+
+                <div class="results" id="results">
+                    <div class="card">
+                        <h2>📊 Tu Perfil</h2>
+                        <div class="info-grid" id="userProfile"></div>
+                    </div>
+
+                    <div class="card">
+                        <h2>🏋️ Tu Rutina de Entrenamiento</h2>
+                        <div id="rutinaContent"></div>
+                    </div>
+
+                    <button class="btn-primary" onclick="nuevaConsulta()">Nueva Consulta</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Comidas -->
+        <div id="comidas" class="tab-content">
+            <div class="card">
+                <h2>🥗 Tu Plan Alimenticio</h2>
+                <p id="comidaInfo">Genera tu rutina primero para ver tu plan alimenticio personalizado.</p>
+                <div id="dietaContent"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Consejos -->
+        <div id="consejos" class="tab-content">
+            <div class="card">
+                <h2>💡 Consejos para Maximizar tus Resultados</h2>
+                
+                <h3>Hidratación</h3>
+                <ul>
+                    <li>Mantén una hidratación constante durante todo el día</li>
+                    <li>Bebe al menos 2-3 litros de agua diariamente</li>
+                    <li>Aumenta la ingesta durante entrenamientos intensos</li>
+                </ul>
+
+                <h3>Descanso y Recuperación</h3>
+                <ul>
+                    <li>Duerme entre 7-9 horas diarias para recuperación óptima</li>
+                    <li>Respeta los días de descanso programados</li>
+                    <li>Escucha a tu cuerpo y evita el sobreentrenamiento</li>
+                </ul>
+
+                <h3>Técnica y Seguridad</h3>
+                <ul>
+                    <li>Realiza calentamiento antes de entrenar (10-15 minutos)</li>
+                    <li>Estírate después de cada sesión</li>
+                    <li>Prioriza la técnica correcta sobre el peso levantado</li>
+                    <li>Usa equipo de protección cuando sea necesario</li>
+                </ul>
+
+                <h3>Nutrición</h3>
+                <ul>
+                    <li>Come proteína suficiente para recuperación muscular</li>
+                    <li>No elimines carbohidratos, son tu fuente de energía</li>
+                    <li>Incluye grasas saludables en tu dieta</li>
+                    <li>Come verduras y frutas variadas</li>
+                </ul>
+
+                <h3>Constancia y Mentalidad</h3>
+                <ul>
+                    <li>Sé constante y paciente con tu progreso</li>
+                    <li>Lleva un registro de tus entrenamientos</li>
+                    <li>Celebra los pequeños logros</li>
+                    <li>Ajusta tu plan según tu progreso</li>
+                </ul>
+
+                <h3>Apoyo Profesional</h3>
+                <ul>
+                    <li>Considera consultar con un profesional de la salud</li>
+                    <li>Un nutriólogo puede optimizar tu dieta</li>
+                    <li>Un entrenador puede corregir tu técnica</li>
+                    <li>Realiza chequeos médicos periódicos</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Verificar login
+        if (!sessionStorage.getItem('loggedIn')) {
+            window.location.href = '/';
+        }
+
+        // Mostrar nombre de usuario
+        document.getElementById('userName').textContent = sessionStorage.getItem('username') || 'Usuario';
+
+        // Variables globales
+        let currentData = null;
+
+        // Función para mostrar tabs
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Función de logout
+        function logout() {
+            sessionStorage.removeItem('loggedIn');
+            sessionStorage.removeItem('username');
+            window.location.href = '/';
+        }
+
+        // Manejo del formulario
+        document.getElementById('fitForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            
+            data.edad = parseInt(data.edad);
+            data.peso = parseFloat(data.peso);
+            data.estatura = parseFloat(data.estatura);
+            
+            currentData = data;
+            
+            document.getElementById('rutinaForm').style.display = 'none';
+            document.getElementById('loading').classList.add('active');
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Error en la solicitud');
+                }
+                
+                const result = await response.json();
+                mostrarResultados(data, result);
+            } catch (error) {
+                alert('Error al procesar la solicitud. Por favor, intenta de nuevo.');
+                document.getElementById('rutinaForm').style.display = 'block';
+                document.getElementById('loading').classList.remove('active');
+            }
+        });
+        
+        function mostrarResultados(userData, result) {
+            const userProfile = document.getElementById('userProfile');
+            userProfile.innerHTML = `
+                <div class="info-item">
+                    <strong>Nombre</strong>
+                    <span>${userData.nombre}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Edad</strong>
+                    <span>${userData.edad} años</span>
+                </div>
+                <div class="info-item">
+                    <strong>Peso</strong>
+                    <span>${userData.peso} kg</span>
+                </div>
+                <div class="info-item">
+                    <strong>Estatura</strong>
+                    <span>${userData.estatura} m</span>
+                </div>
+                <div class="info-item">
+                    <strong>IMC</strong>
+                    <span>${result.imc.toFixed(2)}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Complexión</strong>
+                    <span>${userData.complexion.charAt(0).toUpperCase() + userData.complexion.slice(1)}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Objetivo</strong>
+                    <span>${userData.objetivo.charAt(0).toUpperCase() + userData.objetivo.slice(1)}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Experiencia</strong>
+                    <span>${userData.experiencia.charAt(0).toUpperCase() + userData.experiencia.slice(1)}</span>
+                </div>
+            `;
+            
+            const rutinaContent = document.getElementById('rutinaContent');
+            rutinaContent.innerHTML = `
+                <p><strong>${result.rutina_detalle.descripcion}</strong></p>
+                <p>📅 Frecuencia: ${result.rutina_detalle.dias} días por semana</p>
+                <p>⏱️ Duración: ${result.rutina_detalle.duracion}</p>
+                <p>💤 Descanso: ${result.rutina_detalle.descanso}</p>
+                <h3>Ejercicios:</h3>
+                <ul>
+                    ${result.rutina_detalle.ejercicios.map(ej => `<li>${ej}</li>`).join('')}
+                </ul>
+            `;
+            
+            const dietaContent = document.getElementById('dietaContent');
+            dietaContent.innerHTML = `
+                <p><strong>${result.dieta_detalle.descripcion}</strong></p>
+                <p>🔥 Calorías diarias: ${result.dieta_detalle.calorias} kcal</p>
+                <p>🥩 Proteína diaria: ${result.dieta_detalle.proteina} g</p>
+                <p>💧 Hidratación: ${result.dieta_detalle.hidratacion}</p>
+                <h3>Comidas Sugeridas:</h3>
+                <ul>
+                    ${result.dieta_detalle.comidas.map(com => `<li>${com}</li>`).join('')}
+                </ul>
+            `;
+            
+            document.getElementById('comidaInfo').style.display = 'none';
+            
+            document.getElementById('loading').classList.remove('active');
+            document.getElementById('results').classList.add('active');
+        }
+        
+        function nuevaConsulta() {
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('rutinaForm').style.display = 'block';
+            document.getElementById('fitForm').reset();
+        }
+    </script>
+</body>
+</html>
